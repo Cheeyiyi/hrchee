@@ -7,9 +7,9 @@
         <!--登录表单-->
         <el-form label-width="0px" ref="form" :rules="loginRules" :model="loginForm">
           <el-form-item prop="mobile"><el-input v-model="loginForm.mobile" placeholder= "请输入手机号码"></el-input></el-form-item>
-          <el-form-item prop="password"><el-input v-model="loginForm.password" placeholder= "请输入密码"></el-input></el-form-item>
+          <el-form-item prop="password"><el-input v-model="loginForm.password" placeholder= "请输入密码" show-password></el-input></el-form-item>
           <el-form-item prop="isAgreed"><el-checkbox v-model="loginForm.isAgreed">同意用户协议</el-checkbox></el-form-item>
-          <el-form-item ><el-button style="width: 300px" type="primary">登录</el-button></el-form-item>
+          <el-form-item ><el-button style="width: 300px" type="primary" @click="loginTo">登录</el-button></el-form-item>
         </el-form>
       </el-card>
     </div>
@@ -17,6 +17,9 @@
 </template>
 
 <script>
+// import { values } from 'mock/user'
+
+
 export default {
   name: 'Login',
   data(){
@@ -27,11 +30,23 @@ export default {
         isAgreed:false
       },
       loginRules:{
-        mobile:[{required:true, message:"请输入手机号码", trigger:'blur'},],
-        password:[{required:true,message:"请输入密码",trigger:'blur'},],
-        isAgreed:[]
+        mobile:[{required:true, message:"请输入手机号码", trigger:'blur'},{pattern:/^1[3-9]\d{9}$/,message:"手机号码格式错误", trigger:'blur'}],
+        password:[{required:true,message:"请输入密码",trigger:'blur'},{max:9,min:6,message:'密码长度需在6-8之间',trigger:'blur'}],
+        isAgreed:[{validator:(rule,value,callback)=>{value?callback():callback(new Error("请勾选"))}}]
       }
     }  
+  },
+  methods:{
+    loginTo(){
+      this.$refs.form.validate((isOK)=>{
+        if(isOK){
+          alert('校验通过')       
+        }else
+        alert('校验不通过')   
+      }
+
+      )
+    }
   },
   
 }
