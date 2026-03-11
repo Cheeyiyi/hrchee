@@ -9,10 +9,12 @@ const mutations ={
     state.token=token
     setToken(token)  // 将token值存入缓存  
   },
-  removeToken(state){
-      state.token=null  //删除Vue的token
-      removeToken()
-     }
+
+  //在退出登录时调用
+  removeToken(state){   
+      state.token=null  //删除Vuex的token
+      removeToken()     //将缓存中的token删除
+  }
 }
 const actions  ={
   tokenAtion(context,n){

@@ -10,6 +10,8 @@
           <el-form-item prop="password"><el-input v-model="loginForm.password" placeholder= "请输入密码" show-password></el-input></el-form-item>
           <el-form-item prop="isAgreed"><el-checkbox v-model="loginForm.isAgreed">同意用户协议</el-checkbox></el-form-item>
           <el-form-item ><el-button style="width: 300px" type="primary" @click="loginTo">登录</el-button></el-form-item>
+          <!--  测试接口-跨域问题复现 -->
+          <!-- <el-button @click="textAjax">测试axios</el-button> -->
         </el-form>
       </el-card>
     </div>
@@ -17,6 +19,7 @@
 </template>
 
 <script>
+import axios from 'axios'
 // import { values } from 'mock/user'
 
 
@@ -45,14 +48,24 @@ export default {
       //   alert('校验不通过')   
         this.$store.dispatch('user/tokenAtion',this.loginForm)
         }
-      }
+      })
+    },
 
-
-      )
-    }
+    // 测试接口-跨域问题复现
+/** 
+    textAjax(){
+      axios({
+        // url:'https://heimahr.itheima.net/api/sys/login',
+        url:'/api/sys/login',       //cue-cli配置之后:"http://localhost:9528//api/sys/login"=> "https://heimahr.itheima.net/api/sys/login"
+        method:'post',
+        data:{
+          mobile:'13456789123',
+          password:'123456'
+        }
+      })    
   },
-  
-}
+*/  
+}}
 </script>
 
 <style lang="scss">

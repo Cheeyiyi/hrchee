@@ -29,6 +29,7 @@ module.exports = {
   assetsDir: 'static',
   lintOnSave: process.env.NODE_ENV === 'development',
   productionSourceMap: false,
+
   devServer: {
     port: port,
     open: true,
@@ -36,7 +37,16 @@ module.exports = {
       warnings: false,
       errors: true
     },
-    before: require('./mock/mock-server.js')
+    // 代理d属性。注意：修改了配置文件之后，都需要重启服务才能使配置生效
+    proxy:{
+      // 携带了前缀/api的请求，都将目标转向{内配置好的内容}
+      '/api':{
+        // 要代理到的目标服务器
+        target:'https://heimahr.itheima.net/'
+      }
+    }
+    // 注释掉↓，这是基础模板的模拟数据，会拦截掉请求
+    // before: require('./mock/mock-server.js')
   },
   configureWebpack: {
     // provide the app's title in webpack's name field, so that
