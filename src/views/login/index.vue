@@ -40,10 +40,13 @@ export default {
     loginTo(){
       this.$refs.form.validate((isOK)=>{
         if(isOK){
-          alert('校验通过')       
-        }else
-        alert('校验不通过')   
+      //     alert('校验通过')       
+      //   }else
+      //   alert('校验不通过')   
+        this.$store.dispatch('user/tokenAtion',this.loginForm)
+        }
       }
+
 
       )
     }
