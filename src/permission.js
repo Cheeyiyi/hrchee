@@ -1,66 +1,49 @@
-// 路由导航守卫
-import router from './router'
-import store from './store'
-import { Message } from 'element-ui'
-import NProgress from 'nprogress' // progress bar
-import 'nprogress/nprogress.css' // progress bar style
-import { getToken } from '@/utils/auth' // get token from cookie
-import getPageTitle from '@/utils/get-page-title'
+/**
+ * 
+ * 【主页权限验证】day02-9
+ * 1.路由守卫(引入，前置，后置，3参数，放过)
+ * 2.进度条（引入，样式引入，开启，关闭）
+ * 
+ * 3.判断toke（引入，if判断=》store.getters.token存在，执行逻辑）
+ * 【有】
+ * 4.判断页面（if判断=》to.path==='xxx'执行逻辑[跳转/放过]）
+ * 5.跳转页面 next('/') 手动关闭进度条
+ * 6.放过页面 next()    默认走后置守卫
+ * 【无】
+ * 7.白名单
+ * 4.判断页面
+ * 5.跳转页面
+ * 6.放过页面
+ */
 
-NProgress.configure({ showSpinner: false }) // NProgress Configuration
+import router from "./router";
+import nProgress from "nprogress";
+import 'nprogress/nprogress.css'
+import store from "./store";
 
-const whiteList = ['/login'] // no redirect whitelist
+const whileList = ['/404', '/login']
 
-// 前置路由首位：（再路由跳转之前）从from来，到to去，next后执行代码逻辑后，再跳转路由
-router.beforeEach(async(to, from, next) => {
-  // start progress bar
-  NProgress.start()
-
-  // set page title
-  document.title = getPageTitle(to.meta.title)
-
-  // determine whether the user has logged in
-  const hasToken = getToken()
-
-  if (hasToken) {
-    if (to.path === '/login') {
-      // if is logged in, redirect to the home page
-      next({ path: '/' })
-      NProgress.done()
-    } else {
-      const hasGetUserInfo = store.getters.name
-      if (hasGetUserInfo) {
-        next()
-      } else {
-        try {
-          // get user info
-          await store.dispatch('user/getInfo')
-
-          next()
-        } catch (error) {
-          // remove token and go to login page to re-login
-          await store.dispatch('user/resetToken')
-          Message.error(error || 'Has Error')
-          next(`/login?redirect=${to.path}`)
-          NProgress.done()
-        }
-      }
-    }
-  } else {
-    /* has no token*/
-
-    if (whiteList.indexOf(to.path) !== -1) {
-      // in the free login whitelist, go directly
+router.beforeEach((to, from, next)=>{
+  nProgress.start
+  if(store.getters.token){
+    if(to.path==='/login'){
+      next('/')
+      nProgress.done
+    }else{
       next()
-    } else {
-      // other pages that do not have permission to access are redirected to the login page.
-      next(`/login?redirect=${to.path}`)
-      NProgress.done()
+    }
+
+  }else{
+    if(whileList.includes(to.path)){
+      next()
+    }else{
+      next('/login')
+      nProgress.done
     }
   }
 })
 
-router.afterEach(() => {
-  // finish progress bar
-  NProgress.done()
+
+router.afterEach((to, from, next)=>{
+  nProgress.done 
 })
