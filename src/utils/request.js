@@ -1,85 +1,100 @@
-import axios from 'axios'
-import { MessageBox, Message } from 'element-ui'
-import store from '@/store'
-import { getToken } from '@/utils/auth'
+/**
+ * 导入ruoter
+ * 创建axios实例
+ * 导出实例
+ * 
+ * axios实例的基础配置：基地址/超时时间
+ * 请求拦截器
+ * 响应拦截器
+ * 
+ * 
+ * 1.请求拦截器
+ * 成功return config，注入token
+ * 失败return promise.reject(错误信息)，页面提示错误信息
+ * 
+ * 注入token
+ * 导入：import store from "@/store"
+ * 判断token：store.getters.token
+ * 注入token：config.heard.Xxxx()
+ * 
+ * 
+ * 2.响应拦截器
+ * 成功return respond.data.data
+ * 失败return promise.reject(错误信息)
+ * 
+ * 解构赋值 const {a,b,c} = 对象 
+ * a:a ===>a
+ * 
+ * 判断success状态
+ * 成功：return data
+ * 失败：同↓
+ * 
+ * 提示错误信息
+ * 按需导入：import {Message} from element-ui
+ * 使用：Message({type:'error', message:error.message})
+ * return promise.reject(error)
+ * 
+ * 
+ * ps：
+ * 导入VUEX:store中注册了getter中映射了存储在modules/user.js中的token
+ * 判断token是否存在
+ * 【有】token注入请求头中（请求头格式按接口文档书写）
+ * 【无】说明用户尚未登录
+ * 
+ * elementUI有一个massage可以提供信息，按需导入
+ * 
+ */
 
-// create an axios instance
-const service = axios.create({
-  baseURL: process.env.VUE_APP_BASE_API, // url = base url + request url
-  // withCredentials: true, // send cookies when cross-domain requests
-  timeout: 5000 // request timeout
+/** 
+import router from "@/router";
+const service = create.router(
+  {
+    baseURL:'./api',
+    setTimeout:10000
+  }
+)
+*/
+import {Message} from element-ui
+import store from "@/store"
+import Axios from "axios"
+
+//创建axios实例
+const service =Axios.create(
+  {
+    baseURL:'/api',
+    timeout:10000
+  }
+)
+
+//请求拦截器
+service.interceptors.request.use((config)=>{
+  if (store.getters.token){
+    //token注入请求头
+    // config.heard(store.getters.token)
+    config.headers.Authorization = `Bearer ${store.getters.token}`
+  }
+  return config
+}, (error)=>{
+  return Promise.reject(error)
 })
 
-// request interceptor
-service.interceptors.request.use(
-  config => {
-    // do something before request is sent
 
-    if (store.getters.token) {
-      // let each request carry token
-      // ['X-Token'] is a custom headers key
-      // please modify it according to the actual situation
-      config.headers['X-Token'] = getToken()
-    }
-    return config
-  },
-  error => {
-    // do something with request error
-    console.log(error) // for debug
-    return Promise.reject(error)
+
+//响应拦截器
+service.interceptors.response.use((response)=>{
+  const {data, message, success} = response.data
+  if(success){
+    return response.data
+  }else{
+    Message({type:'error', message:message})
+    return Promise.reject(new Error(message))
   }
-)
-
-// response interceptor
-service.interceptors.response.use(
-  /**
-   * If you want to get http information such as headers or status
-   * Please return  response => response
-  */
-
-  /**
-   * Determine the request status by custom code
-   * Here is just an example
-   * You can also judge the status by HTTP Status Code
-   */
-  response => {
-    const res = response.data
-
-    // if the custom code is not 20000, it is judged as an error.
-    if (res.code !== 20000) {
-      Message({
-        message: res.message || 'Error',
-        type: 'error',
-        duration: 5 * 1000
-      })
-
-      // 50008: Illegal token; 50012: Other clients logged in; 50014: Token expired;
-      if (res.code === 50008 || res.code === 50012 || res.code === 50014) {
-        // to re-login
-        MessageBox.confirm('You have been logged out, you can cancel to stay on this page, or log in again', 'Confirm logout', {
-          confirmButtonText: 'Re-Login',
-          cancelButtonText: 'Cancel',
-          type: 'warning'
-        }).then(() => {
-          store.dispatch('user/resetToken').then(() => {
-            location.reload()
-          })
-        })
-      }
-      return Promise.reject(new Error(res.message || 'Error'))
-    } else {
-      return res
-    }
-  },
-  error => {
-    console.log('err' + error) // for debug
-    Message({
-      message: error.message,
-      type: 'error',
-      duration: 5 * 1000
-    })
-    return Promise.reject(error)
-  }
-)
+}, (error)=>{
+  Message({
+    type:'error',
+    message:error.message
+  })
+  return Promise.reject(error)
+})
 
 export default service

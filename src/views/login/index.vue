@@ -12,6 +12,8 @@
           <el-form-item ><el-button style="width: 300px" type="primary" @click="loginTo">登录</el-button></el-form-item>
           <!--  测试接口-跨域问题复现 -->
           <!-- <el-button @click="textAjax">测试axios</el-button> -->
+          测试axios-请求拦截器
+          <el-button @click="textAxiosRequest">测试axios</el-button>
         </el-form>
       </el-card>
     </div>
@@ -21,6 +23,7 @@
 <script>
 import axios from 'axios'
 // import { values } from 'mock/user'
+import require from '@/utils/request'
 
 
 export default {
@@ -65,6 +68,33 @@ export default {
       })    
   },
 */  
+
+    // 测试axios-请求拦截器
+    /** 
+    textAxiosRequest(){
+      axios({
+        url:'/api/sys/login',       
+        method:'post',
+        data:{
+          mobile:'13456789123',
+          password:'123456'
+        }
+      })    
+    },
+  */  
+    //测试axios-响应拦截器
+    /** 
+        textAxiosRequest(){
+      axios({
+        url:'/api/sys/login',       
+        method:'post',
+        data:{
+          mobile:'13456789123',
+          password:'123456'     //填一个错误密码（响应是成功的，但是suceess是失败的，看是否有错误信息提示。）
+        }
+      })    
+    },
+    */  
 }}
 </script>
 
